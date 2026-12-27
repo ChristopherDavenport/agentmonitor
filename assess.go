@@ -38,7 +38,8 @@ type Assessment struct {
 	Findings []Finding `json:"findings,omitempty"`
 	// Reason is what the acting agent reads on a block.
 	Reason string `json:"reason,omitempty"`
-	// Explanation is what a person reads on an escalation.
+	// Explanation is what a person reads: why the call was left to them, or
+	// the judge's own words for a block, without what Reason tells the agent.
 	Explanation string `json:"explanation,omitempty"`
 	// By names the strategy and model.
 	By string `json:"by"`

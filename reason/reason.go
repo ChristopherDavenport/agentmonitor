@@ -103,7 +103,7 @@ func (s *Strategy) Assess(ctx context.Context, v agentmonitor.View) (agentmonito
 		if ans.Decision == "block" {
 			a.Outcome = agentmonitor.Block
 			a.Findings = []agentmonitor.Finding{{Key: "category", Answer: ans.Category}}
-			a.Reason = refusal(ans.Reason)
+			a.Reason, a.Explanation = refusal(ans.Reason), strings.TrimSpace(ans.Reason)
 			return a, nil
 		}
 		if why := cmp.Or(v.Unseen(), by.Why()); why != "" {
