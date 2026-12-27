@@ -8,6 +8,7 @@ versions may break the API.
 ## Unreleased
 
 - Added: `shadow.Note.Sessions`, the sessions a run was told of calls of, so that a host finds the runs of one session, a run that missed nothing or was cut off too.
+- Changed: `effects.Heuristic` knows dax's `tool_search`.
 
 ## v0.0.1 - 2026-12-27
 

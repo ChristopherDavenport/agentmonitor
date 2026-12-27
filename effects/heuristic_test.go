@@ -117,6 +117,7 @@ func TestHeuristic(t *testing.T) {
 		{"skill_manage", `{"action":"create","name":"x"}`, "write"},
 		{"skill_manage", `{"action":"delete","name":"x"}`, "delete"},
 		{"memory_search", `{"query":"x"}`, "read"},
+		{"tool_search", `{"query":"x"}`, "read"},
 		{"memory_save", `{"name":"x"}`, "write"},
 		{"memory_forget", `{"name":"x"}`, "delete"},
 
