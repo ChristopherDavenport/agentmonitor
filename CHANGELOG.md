@@ -5,7 +5,7 @@ All user-visible changes to this library. The format follows
 uses [Semantic Versioning](https://semver.org/); before v1.0.0 minor
 versions may break the API.
 
-## Unreleased
+## v0.0.1 - 2026-12-27
 
 - Added: `View` and `Projector`: what a judge may know of a session at a call, built from its agentsession record: the user's words, a sub-agent's ancestors' among them, the calls and what became of them, the policy's verdicts and grants, and the proposed batch, without the agent's prose, its reasoning or a tool's output. `At` a call, `Review` of a whole session, `Points` at every call, and `Follow` for each call as it is recorded. `WithInstructionRule` says which instruction files a judge is shown.
 - Added: `View.Fit` to a byte budget. It never drops a refused call or cuts the judged one, and keeps the calls that wrote a file it runs (`View.Written`). `View.Unseen` says why a view does not show a call whole.
