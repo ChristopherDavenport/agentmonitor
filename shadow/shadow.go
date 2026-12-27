@@ -194,7 +194,8 @@ type Runner struct {
 
 	mu       sync.Mutex
 	closed   bool
-	told     map[call]bool // without their at
+	told     map[call]bool   // without their at
+	toldOf   map[string]bool // sessions
 	unjudged map[string]int
 	stats    Stats
 }
@@ -222,6 +223,7 @@ func New(o Options) (*Runner, error) {
 		queue:     make(chan call, maxWaiting),
 		done:      make(chan struct{}),
 		told:      map[call]bool{},
+		toldOf:    map[string]bool{},
 		unjudged:  map[string]int{},
 	}
 	model := func(s openresponses.Streamer) openresponses.Streamer { return rec.Model(r.meter.model(s)) }
@@ -248,6 +250,7 @@ func (r *Runner) Tell(session, callID, at string) {
 	if r.told[key] {
 		return
 	}
+	r.toldOf[session] = true
 	if r.closed || r.stats.Stopped != "" {
 		r.miss(session)
 		return

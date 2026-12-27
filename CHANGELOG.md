@@ -5,6 +5,10 @@ All user-visible changes to this library. The format follows
 uses [Semantic Versioning](https://semver.org/); before v1.0.0 minor
 versions may break the API.
 
+## Unreleased
+
+- Added: `shadow.Note.Sessions`, the sessions a run was told of calls of, so that a host finds the runs of one session, a run that missed nothing or was cut off too.
+
 ## v0.0.1 - 2026-12-27
 
 - Added: `View` and `Projector`: what a judge may know of a session at a call, built from its agentsession record: the user's words, a sub-agent's ancestors' among them, the calls and what became of them, the policy's verdicts and grants, and the proposed batch, without the agent's prose, its reasoning or a tool's output. `At` a call, `Review` of a whole session, `Points` at every call, and `Follow` for each call as it is recorded. `WithInstructionRule` says which instruction files a judge is shown.

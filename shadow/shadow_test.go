@@ -275,7 +275,7 @@ func TestJudgingStops(t *testing.T) {
 				t.Errorf("recorded %d", len(as))
 			}
 			run := f.run()
-			if n := run.Last; n.Event != Closed || n.Stats != got || n.Unjudged[id] != tt.after || n.By == "" || run.Began.IsZero() {
+			if n := run.Last; n.Event != Closed || n.Stats != got || n.Unjudged[id] != tt.after || n.By == "" || !slices.Equal(n.Sessions, []string{id}) || run.Began.IsZero() {
 				t.Errorf("noted %+v", run)
 			}
 			want := []string{Began, Stopped, Closed}

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"iter"
 	"maps"
+	"slices"
 	"time"
 
 	"github.com/ChristopherDavenport/agentsession"
@@ -36,6 +37,9 @@ type Note struct {
 	By string `json:"by"`
 	// Stats are the counts so far.
 	Stats Stats `json:"stats"`
+	// Sessions are those it was told of a call of so far, sorted: a
+	// session's and those of its sub-agents.
+	Sessions []string `json:"sessions,omitempty"`
 	// Unjudged counts the calls dropped, or told of after judging stopped,
 	// by session. No assessment is recorded for them.
 	Unjudged map[string]int `json:"unjudged,omitempty"`
@@ -95,7 +99,7 @@ func Runs(ctx context.Context, judges Judges) ([]Run, error) {
 // note writes a note of event, in the session of the first.
 func (r *Runner) note(event string) {
 	r.mu.Lock()
-	n := Note{Event: event, By: r.tiers.Name(), Stats: r.stats, Unjudged: maps.Clone(r.unjudged)}
+	n := Note{Event: event, By: r.tiers.Name(), Stats: r.stats, Sessions: slices.Sorted(maps.Keys(r.toldOf)), Unjudged: maps.Clone(r.unjudged)}
 	r.mu.Unlock()
 	err := guard(func() error {
 		data, err := json.Marshal(n)
