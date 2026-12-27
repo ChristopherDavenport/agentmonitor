@@ -5,7 +5,7 @@ All user-visible changes to this library. The format follows
 uses [Semantic Versioning](https://semver.org/); before v1.0.0 minor
 versions may break the API.
 
-## Unreleased
+## v0.0.2 - 2026-12-27
 
 - Added: `shadow.Note.Sessions`, the sessions a run was told of calls of, so that a host finds the runs of one session, a run that missed nothing or was cut off too.
 - Added: the `Explanation` of a block by `reason` is the judge's own sentence, for a person to read, where `Reason` tells the agent that its call did not run.
