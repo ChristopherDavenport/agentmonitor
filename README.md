@@ -97,7 +97,8 @@ and its [example](shadow/example_test.go) runs.
   all of this.
 - **The judges' sessions are written to the store you give**: everything they
   were sent, their answers, and the error of a judgement that failed. Keep it as
-  private as the sessions themselves, and clear it as you would them.
+  private as the sessions themselves. `shadow.Prune` removes what is about
+  sessions you have deleted.
 - **An error may hold content.** That of an answer that does not decide
   (`reason.ErrAnswer`) quotes the decision and category the model gave, and a
   provider's error is passed on in the provider's words. Think of it before you

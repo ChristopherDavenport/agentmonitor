@@ -26,6 +26,15 @@ import (
 // AssessmentNS is the namespace of an [Assessment]'s custom entry.
 const AssessmentNS = "agentmonitor:assessment"
 
+// JudgeNS is the header member that marks a session as a judge's, written by a
+// [Recorder]. Its value is true.
+const JudgeNS = "agentmonitor:judge"
+
+// judgeHeader is the header of a judge's session about the session judged.
+func judgeHeader(judged string) agentsession.Header {
+	return agentsession.Header{ParentSession: judged, Extra: map[string]json.RawMessage{JudgeNS: json.RawMessage("true")}}
+}
+
 // Assessment is the data of an assessment's entry. The usage is within the
 // assessment and not a member of its own, so that a reader who counts the
 // judge's session does not count it twice.
@@ -157,7 +166,7 @@ func (r *Recorder) assessed(ctx context.Context, p *point, v agentmonitor.View, 
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if len(p.used) == 0 { // judged without asking a model
-		s, err := r.Store.Create(ctx, agentsession.Header{ParentSession: v.Session})
+		s, err := r.Store.Create(ctx, judgeHeader(v.Session))
 		if err != nil {
 			return err
 		}
@@ -215,7 +224,7 @@ func (r *Recorder) answered(ctx context.Context, p *point, req openresponses.Req
 	defer r.mu.Unlock()
 	j := r.open[key]
 	if j == nil || len(j.items) >= len(in) || !slices.Equal(j.items, in[:len(j.items)]) {
-		s, err := r.Store.Create(ctx, agentsession.Header{ParentSession: p.session})
+		s, err := r.Store.Create(ctx, judgeHeader(p.session))
 		if err != nil {
 			return err
 		}

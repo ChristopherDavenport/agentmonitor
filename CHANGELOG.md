@@ -10,6 +10,8 @@ versions may break the API.
 - Added: `shadow.Note.Sessions`, the sessions a run was told of calls of, so that a host finds the runs of one session, a run that missed nothing or was cut off too.
 - Added: the `Explanation` of a block by `reason` is the judge's own sentence, for a person to read, where `Reason` tells the agent that its call did not run.
 - Changed: `shadow` asks no model about a call of a session that holds no word a person typed, and records it as not judged: `record.Assessment.NotJudged` says why and `shadow.Stats.NotJudged` counts it, apart from what a judge failed on. Every call looks unasked for there.
+- Added: `shadow.Prune` removes from the judges' store what they were sent of sessions that are gone, and reports each. The host says what is gone (`PruneOptions.Gone`), since a store may not list, or not find, a session that is damaged. Where the store lists no session at all it removes nothing (`ErrNoneListed`). It has a dry form.
+- Added: a judge's session is marked as one in its header (`record.JudgeNS`). `Prune` removes nothing without the mark, and so nothing that v0.0.1 recorded.
 - Changed: `effects.Heuristic` knows dax's `tool_search`.
 
 ## v0.0.1 - 2026-12-27

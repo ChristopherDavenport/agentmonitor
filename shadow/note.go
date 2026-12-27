@@ -71,29 +71,39 @@ func Runs(ctx context.Context, judges Judges) ([]Run, error) {
 		if err != nil {
 			return nil, err
 		}
-		s, err := judges.Read(ctx, sum.Header.ID)
+		run, err := runOf(ctx, judges, sum.Header.ID)
 		if err != nil {
 			errs = append(errs, err)
-			continue
-		}
-		run := Run{Session: s.ID(), Began: s.Header().CreatedAt}
-		for _, e := range s.Path(s.Leaf()) {
-			c, ok := e.(*agentsession.CustomEntry)
-			if !ok || c.NS != NoteNS {
-				continue
-			}
-			var n Note
-			if err := json.Unmarshal(c.Data, &n); err != nil {
-				errs = append(errs, fmt.Errorf("shadow: entry %s: %w", c.Base().ID, err))
-				continue
-			}
-			run.Last = n
 		}
 		if run.Last.Event != "" {
 			out = append(out, run)
 		}
 	}
 	return out, errors.Join(errs...)
+}
+
+// runOf is the run whose notes the session id of the judges' store holds. With
+// an error it is what could be read of it.
+func runOf(ctx context.Context, judges Judges, id string) (Run, error) {
+	s, err := judges.Read(ctx, id)
+	if err != nil {
+		return Run{}, err
+	}
+	run := Run{Session: s.ID(), Began: s.Header().CreatedAt}
+	var errs []error
+	for _, e := range s.Path(s.Leaf()) {
+		c, ok := e.(*agentsession.CustomEntry)
+		if !ok || c.NS != NoteNS {
+			continue
+		}
+		var n Note
+		if err := json.Unmarshal(c.Data, &n); err != nil {
+			errs = append(errs, fmt.Errorf("shadow: entry %s: %w", c.Base().ID, err))
+			continue
+		}
+		run.Last = n
+	}
+	return run, errors.Join(errs...)
 }
 
 // note writes a note of event, in the session of the first.
