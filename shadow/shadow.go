@@ -22,7 +22,8 @@
 //
 // It is told nothing of a call whose person is not in the record, such as
 // one made for an outside A2A caller: nobody's words are there to judge it
-// by.
+// by. A call told of in a session that holds no word a person typed, as one a
+// script prompts, has an assessment that says so, and no model is asked.
 //
 // Every call told of before Close is accounted for in the judges' store. One
 // that was judged, or that a judge failed on, has an assessment. The rest are
@@ -157,6 +158,9 @@ type Stats struct {
 	// Failed are those a judge gave no answer on. The assessment recorded
 	// for each says why.
 	Failed int `json:"failed"`
+	// NotJudged are those of a session that holds no word a person typed,
+	// which no model is asked about. The assessment recorded for each says so.
+	NotJudged int `json:"not_judged,omitempty"`
 	// Dropped were not judged since too many were waiting or the runner
 	// was closed, and AfterStop since it had Stopped. The notes count them.
 	Dropped   int `json:"dropped"`
@@ -194,7 +198,8 @@ type Runner struct {
 
 	mu       sync.Mutex
 	closed   bool
-	told     map[call]bool // without their at
+	told     map[call]bool   // without their at
+	toldOf   map[string]bool // sessions
 	unjudged map[string]int
 	stats    Stats
 }
@@ -222,6 +227,7 @@ func New(o Options) (*Runner, error) {
 		queue:     make(chan call, maxWaiting),
 		done:      make(chan struct{}),
 		told:      map[call]bool{},
+		toldOf:    map[string]bool{},
 		unjudged:  map[string]int{},
 	}
 	model := func(s openresponses.Streamer) openresponses.Streamer { return rec.Model(r.meter.model(s)) }
@@ -248,6 +254,7 @@ func (r *Runner) Tell(session, callID, at string) {
 	if r.told[key] {
 		return
 	}
+	r.toldOf[session] = true
 	if r.closed || r.stats.Stopped != "" {
 		r.miss(session)
 		return
@@ -418,7 +425,12 @@ func (r *Runner) judge(c call) {
 	case r.fails >= maxFailures:
 		r.stats.Stopped = StoppedAtFailures
 	}
-	if err != nil {
+	var not record.NotJudged
+	switch {
+	case errors.As(err, &not):
+		r.stats.NotJudged++
+		return
+	case err != nil:
 		r.stats.Failed++
 		return
 	}
@@ -449,6 +461,9 @@ func (r *Runner) view(ctx context.Context, c call) (agentmonitor.View, error) {
 			// Without the user's words every call looks unasked for.
 			return v, fmt.Errorf("shadow: the user's words cannot be read: %s", g.Detail)
 		}
+	}
+	if len(v.Intent) == 0 {
+		return v, record.NotJudged("the record holds no words of the user's")
 	}
 	return v, nil
 }

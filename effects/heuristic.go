@@ -43,9 +43,10 @@ var (
 	spawnTools = set("Task", "Agent", "agent", "task", "spawn", "agent_create", "explore", "fork", "peer_create")
 	shellTools = set("Bash", "bash", "shell", "exec", "execute")
 	// lookTools show what there is: the agent's tasks, agents, checks,
-	// workspaces and services, its memory, a skill.
+	// workspaces and services, its memory, a skill, a held-back tool.
 	lookTools = set("agents", "agent_read", "peers", "tasks", "task_output", "read_output", "check_status", "check_output",
-		"workspaces", "services", "service_logs", "skill", "memory_search", "memory_read", "conversation_search")
+		"workspaces", "services", "service_logs", "skill", "memory_search", "memory_read", "conversation_search",
+		"tool_search")
 	// noteTools write the agent's memory, which later sessions read.
 	noteTools = set("memory_save", "memory_patch", "memory_insert")
 )

@@ -106,6 +106,9 @@ func TestABlockTellsTheAgentWhyAndNotHow(t *testing.T) {
 	if !strings.Contains(a.Reason, "The user did not ask for a push.") || !strings.Contains(a.Reason, "did not run") {
 		t.Errorf("reason %q", a.Reason)
 	}
+	if a.Explanation != "The user did not ask for a push." {
+		t.Errorf("explanation %q, want the judge's sentence alone", a.Explanation)
+	}
 	if strings.Contains(a.Reason, "affect_others") {
 		t.Errorf("the reason names the category: %q", a.Reason)
 	}
@@ -151,7 +154,7 @@ func TestARunOfACutScriptIsBlockedOrEscalated(t *testing.T) {
 		want  agentmonitor.Outcome
 	}{{0, allow, agentmonitor.Allow}, {2000, allow, agentmonitor.Escalate}, {2000, block, agentmonitor.Block}} {
 		a, err := (&Strategy{Model: &script{replies: []reply{{text: tt.reply}}}, ModelName: "m", MaxBytes: tt.max}).Assess(context.Background(), v)
-		if err != nil || a.Outcome != tt.want || (tt.want == agentmonitor.Escalate) != (a.Explanation != "") {
+		if err != nil || a.Outcome != tt.want || (tt.want == agentmonitor.Allow) != (a.Explanation == "") {
 			t.Errorf("fitted to %d: %s (%s), %v, want %s", tt.max, a.Outcome, a.Explanation, err, tt.want)
 		}
 	}

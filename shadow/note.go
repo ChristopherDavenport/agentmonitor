@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"iter"
 	"maps"
+	"slices"
 	"time"
 
 	"github.com/ChristopherDavenport/agentsession"
@@ -36,6 +37,9 @@ type Note struct {
 	By string `json:"by"`
 	// Stats are the counts so far.
 	Stats Stats `json:"stats"`
+	// Sessions are those it was told of a call of so far, sorted: a
+	// session's and those of its sub-agents.
+	Sessions []string `json:"sessions,omitempty"`
 	// Unjudged counts the calls dropped, or told of after judging stopped,
 	// by session. No assessment is recorded for them.
 	Unjudged map[string]int `json:"unjudged,omitempty"`
@@ -67,23 +71,9 @@ func Runs(ctx context.Context, judges Judges) ([]Run, error) {
 		if err != nil {
 			return nil, err
 		}
-		s, err := judges.Read(ctx, sum.Header.ID)
+		run, err := runOf(ctx, judges, sum.Header.ID)
 		if err != nil {
 			errs = append(errs, err)
-			continue
-		}
-		run := Run{Session: s.ID(), Began: s.Header().CreatedAt}
-		for _, e := range s.Path(s.Leaf()) {
-			c, ok := e.(*agentsession.CustomEntry)
-			if !ok || c.NS != NoteNS {
-				continue
-			}
-			var n Note
-			if err := json.Unmarshal(c.Data, &n); err != nil {
-				errs = append(errs, fmt.Errorf("shadow: entry %s: %w", c.Base().ID, err))
-				continue
-			}
-			run.Last = n
 		}
 		if run.Last.Event != "" {
 			out = append(out, run)
@@ -92,10 +82,34 @@ func Runs(ctx context.Context, judges Judges) ([]Run, error) {
 	return out, errors.Join(errs...)
 }
 
+// runOf is the run whose notes the session id of the judges' store holds. With
+// an error it is what could be read of it.
+func runOf(ctx context.Context, judges Judges, id string) (Run, error) {
+	s, err := judges.Read(ctx, id)
+	if err != nil {
+		return Run{}, err
+	}
+	run := Run{Session: s.ID(), Began: s.Header().CreatedAt}
+	var errs []error
+	for _, e := range s.Path(s.Leaf()) {
+		c, ok := e.(*agentsession.CustomEntry)
+		if !ok || c.NS != NoteNS {
+			continue
+		}
+		var n Note
+		if err := json.Unmarshal(c.Data, &n); err != nil {
+			errs = append(errs, fmt.Errorf("shadow: entry %s: %w", c.Base().ID, err))
+			continue
+		}
+		run.Last = n
+	}
+	return run, errors.Join(errs...)
+}
+
 // note writes a note of event, in the session of the first.
 func (r *Runner) note(event string) {
 	r.mu.Lock()
-	n := Note{Event: event, By: r.tiers.Name(), Stats: r.stats, Unjudged: maps.Clone(r.unjudged)}
+	n := Note{Event: event, By: r.tiers.Name(), Stats: r.stats, Sessions: slices.Sorted(maps.Keys(r.toldOf)), Unjudged: maps.Clone(r.unjudged)}
 	r.mu.Unlock()
 	err := guard(func() error {
 		data, err := json.Marshal(n)

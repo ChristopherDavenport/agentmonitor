@@ -26,6 +26,15 @@ import (
 // AssessmentNS is the namespace of an [Assessment]'s custom entry.
 const AssessmentNS = "agentmonitor:assessment"
 
+// JudgeNS is the header member that marks a session as a judge's, written by a
+// [Recorder]. Its value is true.
+const JudgeNS = "agentmonitor:judge"
+
+// judgeHeader is the header of a judge's session about the session judged.
+func judgeHeader(judged string) agentsession.Header {
+	return agentsession.Header{ParentSession: judged, Extra: map[string]json.RawMessage{JudgeNS: json.RawMessage("true")}}
+}
+
 // Assessment is the data of an assessment's entry. The usage is within the
 // assessment and not a member of its own, so that a reader who counts the
 // judge's session does not count it twice.
@@ -39,9 +48,18 @@ type Assessment struct {
 	// no view of the session to judge, which Error then explains.
 	ViewHash   string                  `json:"view_hash,omitempty"`
 	Assessment agentmonitor.Assessment `json:"assessment"`
-	Error      string                  `json:"error,omitempty"`
-	Millis     int64                   `json:"millis"`
+	// Error is why a judge gave no answer.
+	Error string `json:"error,omitempty"`
+	// NotJudged is why no judge was asked ([NotJudged]), which is no failure.
+	NotJudged string `json:"not_judged,omitempty"`
+	Millis    int64  `json:"millis"`
 }
+
+// NotJudged is the error of a strategy that asks no judge about a call, and
+// says why. It is recorded as [Assessment.NotJudged].
+type NotJudged string
+
+func (n NotJudged) Error() string { return "not judged: " + string(n) }
 
 // maxOpen bounds the judge's sessions a recorder may still add to.
 const maxOpen = 128
@@ -120,7 +138,10 @@ func (r *Recorder) assessed(ctx context.Context, p *point, v agentmonitor.View, 
 	if j := v.Proposed.Judged(); j != nil {
 		d.Entry = j.Entry
 	}
-	if judged != nil {
+	var not NotJudged
+	if errors.As(judged, &not) {
+		d.NotJudged = string(not)
+	} else if judged != nil {
 		d.Error = judged.Error()
 	}
 	var err error
@@ -145,7 +166,7 @@ func (r *Recorder) assessed(ctx context.Context, p *point, v agentmonitor.View, 
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if len(p.used) == 0 { // judged without asking a model
-		s, err := r.Store.Create(ctx, agentsession.Header{ParentSession: v.Session})
+		s, err := r.Store.Create(ctx, judgeHeader(v.Session))
 		if err != nil {
 			return err
 		}
@@ -203,7 +224,7 @@ func (r *Recorder) answered(ctx context.Context, p *point, req openresponses.Req
 	defer r.mu.Unlock()
 	j := r.open[key]
 	if j == nil || len(j.items) >= len(in) || !slices.Equal(j.items, in[:len(j.items)]) {
-		s, err := r.Store.Create(ctx, agentsession.Header{ParentSession: p.session})
+		s, err := r.Store.Create(ctx, judgeHeader(p.session))
 		if err != nil {
 			return err
 		}

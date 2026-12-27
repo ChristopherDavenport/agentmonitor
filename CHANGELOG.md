@@ -5,6 +5,15 @@ All user-visible changes to this library. The format follows
 uses [Semantic Versioning](https://semver.org/); before v1.0.0 minor
 versions may break the API.
 
+## Unreleased
+
+- Added: `shadow.Note.Sessions`, the sessions a run was told of calls of, so that a host finds the runs of one session, a run that missed nothing or was cut off too.
+- Added: the `Explanation` of a block by `reason` is the judge's own sentence, for a person to read, where `Reason` tells the agent that its call did not run.
+- Changed: `shadow` asks no model about a call of a session that holds no word a person typed, and records it as not judged: `record.Assessment.NotJudged` says why and `shadow.Stats.NotJudged` counts it, apart from what a judge failed on. Every call looks unasked for there.
+- Added: `shadow.Prune` removes from the judges' store what they were sent of sessions that are gone, and reports each. The host says what is gone (`PruneOptions.Gone`), since a store may not list, or not find, a session that is damaged. Where the store lists no session at all it removes nothing (`ErrNoneListed`). It has a dry form.
+- Added: a judge's session is marked as one in its header (`record.JudgeNS`). `Prune` removes nothing without the mark, and so nothing that v0.0.1 recorded.
+- Changed: `effects.Heuristic` knows dax's `tool_search`.
+
 ## v0.0.1 - 2026-12-27
 
 - Added: `View` and `Projector`: what a judge may know of a session at a call, built from its agentsession record: the user's words, a sub-agent's ancestors' among them, the calls and what became of them, the policy's verdicts and grants, and the proposed batch, without the agent's prose, its reasoning or a tool's output. `At` a call, `Review` of a whole session, `Points` at every call, and `Follow` for each call as it is recorded. `WithInstructionRule` says which instruction files a judge is shown.

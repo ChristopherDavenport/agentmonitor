@@ -275,7 +275,7 @@ func TestJudgingStops(t *testing.T) {
 				t.Errorf("recorded %d", len(as))
 			}
 			run := f.run()
-			if n := run.Last; n.Event != Closed || n.Stats != got || n.Unjudged[id] != tt.after || n.By == "" || run.Began.IsZero() {
+			if n := run.Last; n.Event != Closed || n.Stats != got || n.Unjudged[id] != tt.after || n.By == "" || !slices.Equal(n.Sessions, []string{id}) || run.Began.IsZero() {
 				t.Errorf("noted %+v", run)
 			}
 			want := []string{Began, Stopped, Closed}
@@ -287,6 +287,48 @@ func TestJudgingStops(t *testing.T) {
 			}
 		})
 	}
+}
+
+// More calls than the failures that end the judging, and none is one.
+func TestASessionNobodyTypedInIsNotJudgedAndNoFailure(t *testing.T) {
+	f := newFixture(t, func(f *fixture) { f.o.Sessions = wordless{f.sessions} })
+	const n = maxFailures + 2
+	id := f.session(agentsession.Header{}, n)
+	for i := range n {
+		f.Tell(id, fmt.Sprint("c", i), "")
+	}
+	if got := f.close(); got != (Stats{NotJudged: n}) {
+		t.Errorf("%+v", got)
+	}
+	as := f.recorded(id)
+	if len(as) != n || f.quick.requests() != 0 {
+		t.Fatalf("%d recorded after %d requests", len(as), f.quick.requests())
+	}
+	for _, a := range as {
+		if a.Error != "" || a.NotJudged != "the record holds no words of the user's" || a.Assessment.Outcome == agentmonitor.Allow {
+			t.Errorf("recorded %+v", a)
+		}
+	}
+}
+
+// wordless is a harness whose record does not say that a person wrote what it
+// was sent.
+type wordless struct{ *agentsession.MemoryStore }
+
+func (w wordless) Read(ctx context.Context, id string) (*agentsession.Session, error) {
+	s, err := w.MemoryStore.Read(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	out := agentsession.New(s.Header())
+	for _, e := range s.Entries() {
+		it := *e.(*agentsession.ItemEntry)
+		it.EntryBase, it.Source = agentsession.EntryBase{Timestamp: it.Timestamp}, nil
+		if _, err := out.Append(&it); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 // none is a harness whose sessions cannot be read.

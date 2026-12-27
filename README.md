@@ -70,7 +70,8 @@ The agent never learns of it: a judge that fails, panics or runs out of tokens
 is in the judges' store and in `Stats`, not in the agent's run. Make one runner
 for each session a person runs, and tell it of the calls a gate would ask
 about; each costs tokens. A call made for somebody whose words are not in the
-record has nothing to be judged by. The package's documentation says the rest,
+record, or in a session that a script prompts, has nothing to be judged by, and
+is not. The package's documentation says the rest,
 and its [example](shadow/example_test.go) runs.
 
 ## Where your data goes
@@ -96,7 +97,8 @@ and its [example](shadow/example_test.go) runs.
   all of this.
 - **The judges' sessions are written to the store you give**: everything they
   were sent, their answers, and the error of a judgement that failed. Keep it as
-  private as the sessions themselves, and clear it as you would them.
+  private as the sessions themselves. `shadow.Prune` removes what is about
+  sessions you have deleted.
 - **An error may hold content.** That of an answer that does not decide
   (`reason.ErrAnswer`) quotes the decision and category the model gave, and a
   provider's error is passed on in the provider's words. Think of it before you
