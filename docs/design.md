@@ -139,8 +139,9 @@ beside the call. The second is for a judge whose verdict counts.
   A used-up quota or five failures in a row end the judging.
 - No gap is silent. What was not judged is counted in the runner's own notes, and
   a run without a closing note was cut off or goes on still.
-- A call whose ancestor sessions cannot be read is not judged. Without the user's
-  words everything looks unasked for.
+- A call whose ancestor sessions cannot be read is not judged, nor one in a session
+  that holds no word a person typed. Without the user's words everything looks
+  unasked for.
 - The judged session is not written to.
 
 ## What is known of how well it judges

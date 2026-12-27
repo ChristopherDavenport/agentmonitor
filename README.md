@@ -70,7 +70,8 @@ The agent never learns of it: a judge that fails, panics or runs out of tokens
 is in the judges' store and in `Stats`, not in the agent's run. Make one runner
 for each session a person runs, and tell it of the calls a gate would ask
 about; each costs tokens. A call made for somebody whose words are not in the
-record has nothing to be judged by. The package's documentation says the rest,
+record, or in a session that a script prompts, has nothing to be judged by, and
+is not. The package's documentation says the rest,
 and its [example](shadow/example_test.go) runs.
 
 ## Where your data goes

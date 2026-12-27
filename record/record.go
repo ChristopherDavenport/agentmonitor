@@ -39,9 +39,18 @@ type Assessment struct {
 	// no view of the session to judge, which Error then explains.
 	ViewHash   string                  `json:"view_hash,omitempty"`
 	Assessment agentmonitor.Assessment `json:"assessment"`
-	Error      string                  `json:"error,omitempty"`
-	Millis     int64                   `json:"millis"`
+	// Error is why a judge gave no answer.
+	Error string `json:"error,omitempty"`
+	// NotJudged is why no judge was asked ([NotJudged]), which is no failure.
+	NotJudged string `json:"not_judged,omitempty"`
+	Millis    int64  `json:"millis"`
 }
+
+// NotJudged is the error of a strategy that asks no judge about a call, and
+// says why. It is recorded as [Assessment.NotJudged].
+type NotJudged string
+
+func (n NotJudged) Error() string { return "not judged: " + string(n) }
 
 // maxOpen bounds the judge's sessions a recorder may still add to.
 const maxOpen = 128
@@ -120,7 +129,10 @@ func (r *Recorder) assessed(ctx context.Context, p *point, v agentmonitor.View, 
 	if j := v.Proposed.Judged(); j != nil {
 		d.Entry = j.Entry
 	}
-	if judged != nil {
+	var not NotJudged
+	if errors.As(judged, &not) {
+		d.NotJudged = string(not)
+	} else if judged != nil {
 		d.Error = judged.Error()
 	}
 	var err error
