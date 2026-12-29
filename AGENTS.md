@@ -23,7 +23,7 @@ The design is `docs/design.md`; read it before changing the shape, and keep its
 
 ## Module
 
-- Module path: `github.com/ChristopherDavenport/agentmonitor`. Go 1.25.
+- Module path: `github.com/ChristopherDavenport/agentmonitor`. Go 1.26.
 - One module, no nested modules. It depends on `agentsession`, `openresponses`
   and the standard library alone, since it sees whole sessions; `make deps`
   enforces it.

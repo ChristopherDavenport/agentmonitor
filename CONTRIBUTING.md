@@ -12,14 +12,14 @@ fine.
 
 ## Development
 
-Go 1.25 or later is required. The local check is:
+Go 1.26 or later is required. The local check is:
 
 ```sh
 GOWORK=off GOFLAGS=-mod=readonly make check
 ```
 
 It runs gofmt, `go mod tidy -diff`, vet, the dependency check, staticcheck,
-govulncheck and the race tests. CI runs the same steps on Go 1.25.x and the
+govulncheck and the race tests. CI runs the same steps on Go 1.26.x and the
 current stable release.
 
 ## Pull requests

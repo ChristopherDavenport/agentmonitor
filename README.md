@@ -18,7 +18,7 @@ Status: before v1.0.0; the API may change.
 go get github.com/ChristopherDavenport/agentmonitor
 ```
 
-Go 1.25 or later.
+Go 1.26 or later.
 
 ## Judge one call
 

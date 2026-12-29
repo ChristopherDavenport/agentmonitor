@@ -1,8 +1,8 @@
 module github.com/ChristopherDavenport/agentmonitor
 
-go 1.25
+go 1.26
 
 require (
-	github.com/ChristopherDavenport/agentsession v0.0.49
-	github.com/ChristopherDavenport/openresponses v0.0.27
+	github.com/ChristopherDavenport/agentsession v0.0.50
+	github.com/ChristopherDavenport/openresponses v0.0.28
 )
