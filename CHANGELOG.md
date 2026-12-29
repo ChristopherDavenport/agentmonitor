@@ -5,6 +5,14 @@ All user-visible changes to this library. The format follows
 uses [Semantic Versioning](https://semver.org/); before v1.0.0 minor
 versions may break the API.
 
+## Unreleased
+
+- **Breaking.** The module requires Go 1.26 (was 1.25), as openresponses
+  does from v0.0.28. A module that requires this one has to declare Go 1.26
+  too.
+- Dependencies: agentsession v0.0.50, up from v0.0.48; openresponses
+  v0.0.28, up from v0.0.27. agentsession v0.0.49 writes format 0.28.
+
 ## v0.0.2 - 2026-12-27
 
 - Added: `shadow.Note.Sessions`, the sessions a run was told of calls of, so that a host finds the runs of one session, a run that missed nothing or was cut off too.
